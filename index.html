@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MailVane — Free SPF, DMARC &amp; MTA-STS Record Generator + 10-Lookup Auditor</title>
+  <meta name="description" content="Free client-side SPF record builder with RFC 7208 10-lookup counter, DMARC generator and plain-English inspector, plus MTA-STS and TLS-RPT builder for Google Workspace and Microsoft 365.">
+  <link rel="canonical" href="https://mailvane.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MailVane — Free SPF, DMARC &amp; MTA-STS Record Generator + 10-Lookup Auditor">
+  <meta property="og:description" content="Build compliant SPF, DMARC, and MTA-STS DNS records in your browser with an RFC 7208 10-lookup counter — zero signup, 100% client-side.">
+  <meta property="og:url" content="https://mailvane.pages.dev/">
+  <meta property="og:image" content="https://mailvane.pages.dev/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MailVane — Free SPF, DMARC &amp; MTA-STS Record Generator">
+  <meta name="twitter:description" content="Free client-side SPF 10-lookup auditor, DMARC generator, and MTA-STS builder for IT admins, MSPs, and email teams.">
+  <meta name="twitter:image" content="https://mailvane.pages.dev/og-cover.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "MailVane",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "url": "https://mailvane.pages.dev/",
+    "image": "https://mailvane.pages.dev/og-cover.png",
+    "description": "Free client-side SPF record builder with RFC 7208 10-lookup counter, DMARC generator and plain-English inspector, plus MTA-STS and TLS-RPT builder for Google Workspace and Microsoft 365.",
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "MailVane Free Web Tool",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      {
+        "@type": "Offer",
+        "name": "MailVane Pro Kit",
+        "price": "24",
+        "priceCurrency": "USD",
+        "url": "https://thecloudminute.gumroad.com/l/mailvane-pro-kit"
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark">M</span>
+        <span>MailVane</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#tools">Free Tools</a>
+        <a href="#pro-kit">Pro Kit</a>
+        <a href="#guides">Guides</a>
+        <a href="#faq">FAQ</a>
+        <a class="nav-cta" href="#pro-kit">Get Pro Kit ($24)</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">100% Client-Side · Zero Signup · 2026 Bulk-Sender Ready</div>
+      <h1>Free SPF, DMARC &amp; MTA-STS Record Generator + 10-Lookup Auditor</h1>
+      <p>Build compliant email authentication records for Google Workspace, Microsoft 365, and marketing senders in seconds — and catch RFC 7208 SPF 10-lookup errors before they break your inbox placement.</p>
+      <div class="hero-pills">
+        <span>No account required</span>
+        <span>Runs locally in your browser</span>
+        <span>Google, Yahoo &amp; Microsoft 2026 rules</span>
+      </div>
+    </div>
+  </section>
+
+  <main id="tools" class="container tool-section">
+    <div class="tool-card">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="tab-spf">1. SPF Builder &amp; 10-Lookup Counter</button>
+        <button class="tab-btn" data-tab="tab-dmarc">2. DMARC Generator &amp; Inspector</button>
+        <button class="tab-btn" data-tab="tab-mtasts">3. MTA-STS &amp; TLS-RPT Builder</button>
+      </div>
+
+      <!-- TAB 1: SPF -->
+      <div id="tab-spf" class="tab-panel active">
+        <div class="grid-2">
+          <div>
+            <div class="field">
+              <label>Select Your Active Email Senders (Nested Lookups Included)</label>
+              <div id="provider-grid" class="provider-grid"></div>
+            </div>
+            <div class="field">
+              <label for="spf-custom-includes">Extra Custom Includes (comma or space separated)</label>
+              <input id="spf-custom-includes" type="text" placeholder="e.g. spf.brevo.com _spf.salesforce.com">
+            </div>
+            <div class="field">
+              <label for="spf-ips">Dedicated Sending IPv4 / IPv6 Addresses (0 lookups)</label>
+              <input id="spf-ips" type="text" placeholder="e.g. 203.0.113.10 198.51.100.0/24">
+            </div>
+            <div class="field">
+              <label for="spf-all">Failure Policy (All Mechanism)</label>
+              <select id="spf-all">
+                <option value="~all" selected>~all (SoftFail — Recommended with DMARC)</option>
+                <option value="-all">-all (HardFail — Strict)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="output-panel">
+            <h3>Generated SPF TXT Record</h3>
+            <div class="dns-meta">
+              <div><span>Type</span>TXT</div>
+              <div><span>Host / Name</span>@</div>
+              <div><span>TTL</span>3600 (1 hr)</div>
+            </div>
+            <div id="spf-output" class="code-box"></div>
+            <div class="meter-row">
+              <span>RFC 7208 Lookup Budget</span>
+              <span id="spf-lookup-count">4 / 10 DNS Lookups</span>
+            </div>
+            <div class="meter-track"><div id="spf-meter-fill" class="meter-fill"></div></div>
+            <div id="spf-status-badge" class="status-badge status-ok">Valid &amp; Safe</div>
+            <p id="spf-advice" style="font-size:0.86rem;color:#475569;margin:0 0 14px;"></p>
+            <button class="btn" onclick="copyText('spf-output', this)">Copy SPF Record</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: DMARC -->
+      <div id="tab-dmarc" class="tab-panel">
+        <div class="grid-2">
+          <div>
+            <div class="field">
+              <label for="dmarc-domain">Your Domain</label>
+              <input id="dmarc-domain" type="text" value="example.com">
+            </div>
+            <div class="field">
+              <label for="dmarc-p">Primary Policy (p=)</label>
+              <select id="dmarc-p">
+                <option value="none">none — Monitoring mode (Start here Week 1)</option>
+                <option value="quarantine" selected>quarantine — Send failing mail to Spam (Week 3)</option>
+                <option value="reject">reject — Block spoofing outright (Week 4+)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="dmarc-sp">Subdomain Policy (sp=)</label>
+              <select id="dmarc-sp">
+                <option value="inherit">Same as primary policy</option>
+                <option value="none">none</option>
+                <option value="quarantine">quarantine</option>
+                <option value="reject" selected>reject (Recommended for unused subdomains)</option>
+              </select>
+            </div>
+            <div class="grid-2" style="gap:12px;">
+              <div class="field">
+                <label for="dmarc-pct">Enforcement % (pct=)</label>
+                <input id="dmarc-pct" type="number" min="1" max="100" value="100">
+              </div>
+              <div class="field">
+                <label for="dmarc-adkim">DKIM Alignment</label>
+                <select id="dmarc-adkim">
+                  <option value="r" selected>Relaxed (r)</option>
+                  <option value="s">Strict (s)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2" style="gap:12px;">
+              <div class="field">
+                <label for="dmarc-aspf">SPF Alignment</label>
+                <select id="dmarc-aspf">
+                  <option value="r" selected>Relaxed (r)</option>
+                  <option value="s">Strict (s)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="dmarc-rua">Aggregate Report Email (rua=)</label>
+                <input id="dmarc-rua" type="email" value="dmarc-reports@example.com">
+              </div>
+            </div>
+          </div>
+
+          <div class="output-panel">
+            <h3>Generated DMARC TXT Record</h3>
+            <div class="dns-meta">
+              <div><span>Type</span>TXT</div>
+              <div><span>Host / Name</span><strong id="dmarc-host-preview">_dmarc.example.com</strong></div>
+              <div><span>TTL</span>3600</div>
+            </div>
+            <div id="dmarc-output" class="code-box"></div>
+            <button class="btn" onclick="copyText('dmarc-output', this)" style="margin-bottom:18px;">Copy DMARC Record</button>
+
+            <div class="field" style="margin-top:8px;">
+              <label for="dmarc-inspect-input">Paste Any Existing DMARC Record to Decode in Plain English</label>
+              <textarea id="dmarc-inspect-input" rows="2">v=DMARC1; p=quarantine; sp=reject; pct=100; adkim=r; aspf=r; rua=mailto:dmarc-reports@example.com;</textarea>
+            </div>
+            <ul id="dmarc-decoded" class="decoded-list"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: MTA-STS -->
+      <div id="tab-mtasts" class="tab-panel">
+        <div class="grid-2">
+          <div>
+            <div class="field">
+              <label for="sts-domain">Your Domain</label>
+              <input id="sts-domain" type="text" value="example.com">
+            </div>
+            <div class="field">
+              <label for="sts-mode">MTA-STS Policy Mode</label>
+              <select id="sts-mode">
+                <option value="testing" selected>testing (Monitor TLS first)</option>
+                <option value="enforce">enforce (Require strict TLS)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sts-maxage">Max Age (seconds — 604800 = 7 days)</label>
+              <input id="sts-maxage" type="number" value="604800">
+            </div>
+            <div class="field">
+              <label for="sts-mx">Allowed MX Hostnames (one per line)</label>
+              <textarea id="sts-mx" rows="3">*.mail.protection.outlook.com
+aspmx.l.google.com</textarea>
+            </div>
+            <div class="field">
+              <label for="sts-rua">TLS-RPT Report Email</label>
+              <input id="sts-rua" type="email" value="tls-reports@example.com">
+            </div>
+          </div>
+
+          <div class="output-panel">
+            <h3>1. DNS TXT Record (<span id="sts-txt-host">_mta-sts.example.com</span>)</h3>
+            <div id="sts-txt-output" class="code-box"></div>
+            <h3>2. TLS-RPT TXT Record (<span id="tls-txt-host">_smtp._tls.example.com</span>)</h3>
+            <div id="tls-txt-output" class="code-box"></div>
+            <h3>3. Policy File Path: https://mta-sts.example.com/.well-known/mta-sts.txt</h3>
+            <pre id="sts-policy-output" class="code-box" style="white-space:pre-wrap;"></pre>
+            <button class="btn" onclick="copyText('sts-policy-output', this)">Copy mta-sts.txt Policy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PRO KIT UPSELL -->
+  <section id="pro-kit" class="container pro-section">
+    <div class="pro-card">
+      <div>
+        <div class="pro-eyebrow">MailVane Pro Kit · Instant Digital Download</div>
+        <h2>Roll Out p=reject Safely Across Every Domain in 30 Days</h2>
+        <p>Skip the $50/month DMARC SaaS subscriptions. Get the complete offline toolkit built for IT admins, MSPs, agencies, and founders who want clean scripts, spreadsheets, and zero vendor lock-in.</p>
+        <ul class="pro-list">
+          <li><strong>Offline Pro Workbench (.html):</strong> Drag-and-drop private DMARC XML report parser with instant pass/fail breakdown &amp; CSV export</li>
+          <li><strong>Bulk Python &amp; PowerShell Auditors:</strong> Audit unlimited domains for SPF 10-lookup count, DMARC, DKIM &amp; MTA-STS in seconds (zero dependencies)</li>
+          <li><strong>DMARC XML CLI Parser (.py):</strong> Batch-parse folders of .xml, .gz, and .zip aggregate reports into clean CSVs</li>
+          <li><strong>4-Tab Excel Rollout Tracker (.xlsx):</strong> Live formulas, SPF lookup budget calculator, 30-day schedule &amp; Executive Dashboard</li>
+          <li><strong>2026 DMARC Rollout Playbook (PDF + MD):</strong> Copy-paste DNS playbooks for M365, Google Workspace, SendGrid, Mailchimp, Klaviyo &amp; SES</li>
+          <li><strong>4 Client &amp; Stakeholder Email Templates:</strong> Ready-to-send kickoff, DNS access, status, and final handoff emails</li>
+        </ul>
+      </div>
+
+      <div class="price-box">
+        <div style="font-size:0.85rem;color:#93c5fd;font-weight:700;margin-bottom:6px;">ONE-TIME PAYMENT</div>
+        <div class="price-tag">$24</div>
+        <div class="price-sub">USD · Commercial &amp; Agency Use License</div>
+        <a class="btn btn-emerald" href="https://thecloudminute.gumroad.com/l/mailvane-pro-kit" target="_blank" rel="noopener noreferrer">Get MailVane Pro Kit — $24</a>
+        <div class="price-note">Instant .ZIP download · Works on Windows, macOS &amp; Linux · No recurring subscription</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="container faq-section">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-grid">
+      <div class="faq-item">
+        <h3>Does this free tool send my domain data to a server?</h3>
+        <p>No. Everything on this page runs 100% locally in your browser with zero tracking, zero login, and zero backend storage.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Why does the 10-lookup SPF limit matter?</h3>
+        <p>RFC 7208 caps SPF evaluation at 10 DNS lookups (including nested includes). Exceeding 10 triggers an SPF PermError, causing Gmail, Outlook, and Yahoo to reject or spam-folder legitimate emails.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Can I use the $24 Pro Kit for client domains?</h3>
+        <p>Yes. The included Commercial &amp; Agency License covers unlimited personal, internal business, and client rollouts for one flat payment.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Do the Python and PowerShell scripts require paid APIs?</h3>
+        <p>No. The Python auditor uses standard library + free public Cloudflare DNS-over-HTTPS, and the PowerShell script uses native Windows Resolve-DnsName.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUIDES & TOOLS -->
+  <section id="guides" class="container guides-section">
+    <h2>Email Deliverability Guides &amp; DNS Playbooks</h2>
+    <p class="section-sub">Step-by-step copy-paste DNS guides for IT admins, MSPs, and email teams fixing SPF, DMARC, DKIM, and MTA-STS.</p>
+    <div class="guides-grid">
+      <a class="guide-card" href="/spf-10-lookup-limit/">
+        <div>
+          <span class="guide-tag">SPF Fix</span>
+          <h3>Fix SPF "PermError: Too Many DNS Lookups" (10-Lookup Limit)</h3>
+          <p>Why nested includes silently break RFC 7208, how to audit your lookup count, and safe ways to flatten SPF.</p>
+        </div>
+        <span class="guide-link">Read SPF Guide →</span>
+      </a>
+      <a class="guide-card" href="/microsoft-365-dmarc-setup/">
+        <div>
+          <span class="guide-tag">Microsoft 365</span>
+          <h3>Microsoft 365 SPF, DKIM &amp; DMARC Setup Guide (2026)</h3>
+          <p>Copy-paste DNS records for Exchange Online, dual CNAME DKIM selectors, and safe p=reject rollout.</p>
+        </div>
+        <span class="guide-link">Read M365 Guide →</span>
+      </a>
+      <a class="guide-card" href="/google-workspace-dmarc-setup/">
+        <div>
+          <span class="guide-tag">Google Workspace</span>
+          <h3>Google Workspace SPF, DKIM &amp; DMARC Setup Guide (2026)</h3>
+          <p>Exact Admin Console DKIM setup, _spf.google.com alignment, and 2026 Gmail bulk-sender compliance.</p>
+        </div>
+        <span class="guide-link">Read Workspace Guide →</span>
+      </a>
+      <a class="guide-card" href="/dmarc-xml-report-reader/">
+        <div>
+          <span class="guide-tag">DMARC XML</span>
+          <h3>How to Read DMARC XML Aggregate Reports</h3>
+          <p>Decode rua= XML tags, spot unauthorized senders vs. forwarding failures, and parse reports offline.</p>
+        </div>
+        <span class="guide-link">Read XML Guide →</span>
+      </a>
+      <a class="guide-card" href="/mta-sts-tls-rpt-guide/">
+        <div>
+          <span class="guide-tag">TLS Security</span>
+          <h3>MTA-STS &amp; TLS-RPT Setup Guide (Cloudflare Pages, M365 &amp; Google)</h3>
+          <p>Host mta-sts.txt for free on Cloudflare Pages and enforce encrypted SMTP delivery with TLS-RPT.</p>
+        </div>
+        <span class="guide-link">Read MTA-STS Guide →</span>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <strong>MailVane</strong> — Practical Email Deliverability &amp; DNS Security Tools. All records generated locally in your browser.
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
